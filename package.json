@@ -1,0 +1,22 @@
+{
+  "name": "foodmine",
+  "version": "1.0.0",
+  "description": "Foodmine - Food Ordering Application",
+  "scripts": {
+    "install:all": "npm install && cd services/api-gateway && npm install && cd ../user-service && npm install && cd ../food-service && npm install && cd ../order-service && npm install && cd ../upload-service && npm install && cd ../chat-service && npm install && cd ../../frontend && npm install",
+    "start:gateway": "cd services/api-gateway && npm run start:dev",
+    "start:user": "cd services/user-service && npm run start:dev",
+    "start:food": "cd services/food-service && npm run start:dev",
+    "start:order": "cd services/order-service && npm run start:dev",
+    "start:upload": "cd services/upload-service && npm run start:dev",
+    "start:chat": "cd services/chat-service && npm run start:dev",
+    "start:frontend": "cd frontend && npm start",
+    "build:all": "cd services/api-gateway && npm run build && cd ../user-service && npm run build && cd ../food-service && npm run build && cd ../order-service && npm run build && cd ../../frontend && npm run build"
+  },
+  "dependencies": {
+    "dotenv": "^16.6.1"
+  },
+  "devDependencies": {
+    "concurrently": "^8.2.2"
+  }
+}

@@ -1,0 +1,31 @@
+import { NestFactory } from '@nestjs/core';
+import { ValidationPipe } from '@nestjs/common';
+import { AppModule } from './app.module';
+
+async function bootstrap() {
+  const app = await NestFactory.create(AppModule);
+
+  // Enable CORS
+  app.enableCors({
+    origin: process.env.FRONTEND_URL || 'http://localhost:3000',
+    credentials: true,
+  });
+
+  // Global validation pipe
+  app.useGlobalPipes(
+    new ValidationPipe({
+      whitelist: true,
+      forbidNonWhitelisted: true,
+      transform: true,
+    }),
+  );
+
+  // Order service does NOT use global prefix - routes are directly at /orders
+  // API Gateway will handle the /api prefix and route /api/orders/* to /orders/*
+
+  const port = process.env.PORT || 3003;
+  await app.listen(port);
+  console.log(`Order Service is running on: http://localhost:${port}`);
+}
+
+bootstrap();
