@@ -4,6 +4,7 @@ export default function Button({
   type = 'button',
   text = 'Submit',
   onClick,
+  disabled = false,
   color = 'white',
   backgroundColor = '#e72929',
   fontSize = '1.3rem',
@@ -15,13 +16,16 @@ export default function Button({
       <button
         style={{
           color,
-          backgroundColor,
+          backgroundColor: disabled ? '#ccc' : backgroundColor,
           fontSize,
           width,
           height,
+          cursor: disabled ? 'not-allowed' : 'pointer',
+          opacity: disabled ? 0.6 : 1,
         }}
         type={type}
         onClick={onClick}
+        disabled={disabled}
       >
         {text}
       </button>

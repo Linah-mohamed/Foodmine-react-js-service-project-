@@ -31,8 +31,19 @@
     justify-content: center;
   }
   
-  .buttons {
-    margin: 2rem;
-    width: 35rem;
-  }
+.buttons {
+  margin: 2rem;
+  width: 35rem;
+}
+
+.paymentSection {
+  margin-top: 2rem;
+  padding-top: 2rem;
+  border-top: 2px solid #e0e0e0;
+}
+
+.paymentSection h2 {
+  margin-bottom: 1rem;
+  color: #e72929;
+}
   

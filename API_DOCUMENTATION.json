@@ -1,0 +1,930 @@
+{
+  "project": "Foodmine - Microservices Food Ordering Application",
+  "version": "1.0.0",
+  "baseUrl": "http://localhost:5000",
+  "authentication": {
+    "type": "Bearer Token (JWT)",
+    "header": "Authorization: Bearer <token>",
+    "tokenExpiration": "24 hours",
+    "howToGetToken": {
+      "endpoint": "POST /api/users/login",
+      "request": {
+        "email": "string",
+        "password": "string"
+      },
+      "response": {
+        "token": "string (JWT token)",
+        "id": "string",
+        "email": "string",
+        "name": "string",
+        "isAdmin": "boolean"
+      }
+    }
+  },
+  "services": {
+    "apiGateway": {
+      "port": 5000,
+      "description": "Central entry point for all API requests"
+    },
+    "userService": {
+      "port": 3001,
+      "basePath": "/api/users"
+    },
+    "foodService": {
+      "port": 3002,
+      "basePath": "/api/foods"
+    },
+    "orderService": {
+      "port": 3003,
+      "basePath": "/api/orders"
+    },
+    "uploadService": {
+      "port": 3004,
+      "basePath": "/api/upload"
+    },
+    "chatService": {
+      "port": 4000,
+      "basePath": "/api/chat"
+    }
+  },
+  "endpoints": {
+    "userService": [
+      {
+        "method": "POST",
+        "path": "/api/users/register",
+        "description": "Register a new user",
+        "authentication": false,
+        "request": {
+          "contentType": "application/json",
+          "body": {
+            "email": "string (required, unique)",
+            "name": "string (required)",
+            "password": "string (required)",
+            "address": "string (optional)",
+            "isAdmin": "boolean (optional, default: false)"
+          }
+        },
+        "response": {
+          "status": 200,
+          "body": {
+            "token": "string (JWT token)",
+            "id": "string",
+            "email": "string",
+            "name": "string",
+            "address": "string",
+            "isAdmin": "boolean"
+          }
+        },
+        "example": {
+          "request": {
+            "email": "user@example.com",
+            "name": "John Doe",
+            "password": "12345",
+            "address": "Cairo, Egypt"
+          },
+          "response": {
+            "token": "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9...",
+            "id": "694b39a5aea5aef97b6237b2",
+            "email": "user@example.com",
+            "name": "John Doe",
+            "address": "Cairo, Egypt",
+            "isAdmin": false
+          }
+        }
+      },
+      {
+        "method": "POST",
+        "path": "/api/users/login",
+        "description": "Login user and get JWT token",
+        "authentication": false,
+        "request": {
+          "contentType": "application/json",
+          "body": {
+            "email": "string (required)",
+            "password": "string (required)"
+          }
+        },
+        "response": {
+          "status": 200,
+          "body": {
+            "token": "string (JWT token)",
+            "id": "string",
+            "email": "string",
+            "name": "string",
+            "isAdmin": "boolean"
+          }
+        },
+        "example": {
+          "request": {
+            "email": "admin1@gmail.com",
+            "password": "12345"
+          },
+          "response": {
+            "token": "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9...",
+            "id": "admin1@gmail.com",
+            "email": "admin1@gmail.com",
+            "name": "admin1",
+            "isAdmin": true
+          }
+        }
+      },
+      {
+        "method": "PUT",
+        "path": "/api/users/updateProfile",
+        "description": "Update user profile",
+        "authentication": true,
+        "request": {
+          "contentType": "application/json",
+          "body": {
+            "id": "string (required)",
+            "name": "string (optional)",
+            "address": "string (optional)"
+          }
+        },
+        "response": {
+          "status": 200,
+          "body": {
+            "id": "string",
+            "email": "string",
+            "name": "string",
+            "address": "string"
+          }
+        }
+      },
+      {
+        "method": "PUT",
+        "path": "/api/users/changePassword",
+        "description": "Change user password",
+        "authentication": true,
+        "request": {
+          "contentType": "application/json",
+          "body": {
+            "id": "string (required)",
+            "oldPassword": "string (required)",
+            "newPassword": "string (required)"
+          }
+        },
+        "response": {
+          "status": 200,
+          "body": {
+            "message": "Password changed successfully"
+          }
+        }
+      },
+      {
+        "method": "GET",
+        "path": "/api/users/getAll",
+        "description": "Get all users (admin only)",
+        "authentication": true,
+        "queryParameters": {
+          "searchTerm": "string (optional) - Search by name or email"
+        },
+        "response": {
+          "status": 200,
+          "body": [
+            {
+              "id": "string",
+              "email": "string",
+              "name": "string",
+              "address": "string",
+              "isAdmin": "boolean",
+              "isBlocked": "boolean"
+            }
+          ]
+        }
+      },
+      {
+        "method": "GET",
+        "path": "/api/users/getById/:userId",
+        "description": "Get user by ID",
+        "authentication": true,
+        "pathParameters": {
+          "userId": "string (required) - User ID"
+        },
+        "response": {
+          "status": 200,
+          "body": {
+            "id": "string",
+            "email": "string",
+            "name": "string",
+            "address": "string",
+            "isAdmin": "boolean",
+            "isBlocked": "boolean"
+          }
+        }
+      },
+      {
+        "method": "PUT",
+        "path": "/api/users/toggleBlock/:userId",
+        "description": "Toggle user block status (admin only)",
+        "authentication": true,
+        "pathParameters": {
+          "userId": "string (required) - User ID"
+        },
+        "response": {
+          "status": 200,
+          "body": "boolean (new block status)"
+        }
+      },
+      {
+        "method": "PUT",
+        "path": "/api/users/update",
+        "description": "Update user (admin only)",
+        "authentication": true,
+        "request": {
+          "contentType": "application/json",
+          "body": {
+            "id": "string (required)",
+            "name": "string (optional)",
+            "email": "string (optional)",
+            "address": "string (optional)",
+            "isAdmin": "boolean (optional)"
+          }
+        },
+        "response": {
+          "status": 200,
+          "body": {
+            "id": "string",
+            "email": "string",
+            "name": "string",
+            "address": "string",
+            "isAdmin": "boolean"
+          }
+        }
+      },
+      {
+        "method": "DELETE",
+        "path": "/api/users/delete/:userId",
+        "description": "Delete user (admin only)",
+        "authentication": true,
+        "pathParameters": {
+          "userId": "string (required) - User ID"
+        },
+        "response": {
+          "status": 200,
+          "body": {
+            "message": "User deleted successfully"
+          }
+        }
+      }
+    ],
+    "foodService": [
+      {
+        "method": "GET",
+        "path": "/api/foods",
+        "description": "Get all foods",
+        "authentication": false,
+        "response": {
+          "status": 200,
+          "body": [
+            {
+              "id": "string",
+              "name": "string",
+              "price": "number",
+              "tags": ["string"],
+              "origins": ["string"],
+              "cookTime": "string",
+              "imageUrl": "string",
+              "calories": "number",
+              "protein": "number",
+              "fat": "number",
+              "carbs": "number",
+              "stars": "number",
+              "favorite": "number"
+            }
+          ]
+        }
+      },
+      {
+        "method": "GET",
+        "path": "/api/foods/:foodId",
+        "description": "Get food by ID",
+        "authentication": false,
+        "pathParameters": {
+          "foodId": "string (required) - Food ID"
+        },
+        "response": {
+          "status": 200,
+          "body": {
+            "id": "string",
+            "name": "string",
+            "price": "number",
+            "tags": ["string"],
+            "origins": ["string"],
+            "cookTime": "string",
+            "imageUrl": "string",
+            "calories": "number",
+            "protein": "number",
+            "fat": "number",
+            "carbs": "number",
+            "stars": "number",
+            "favorite": "number"
+          }
+        }
+      },
+      {
+        "method": "GET",
+        "path": "/api/foods/search/:searchTerm",
+        "description": "Search foods by name, tags, or origins",
+        "authentication": false,
+        "pathParameters": {
+          "searchTerm": "string (required) - Search term"
+        },
+        "response": {
+          "status": 200,
+          "body": [
+            {
+              "id": "string",
+              "name": "string",
+              "price": "number",
+              "tags": ["string"],
+              "origins": ["string"],
+              "cookTime": "string",
+              "imageUrl": "string",
+              "calories": "number",
+              "protein": "number",
+              "fat": "number",
+              "carbs": "number",
+              "stars": "number",
+              "favorite": "number"
+            }
+          ]
+        }
+      },
+      {
+        "method": "GET",
+        "path": "/api/foods/tag/:tag",
+        "description": "Get foods by tag",
+        "authentication": false,
+        "pathParameters": {
+          "tag": "string (required) - Tag name"
+        },
+        "response": {
+          "status": 200,
+          "body": [
+            {
+              "id": "string",
+              "name": "string",
+              "price": "number",
+              "tags": ["string"],
+              "origins": ["string"],
+              "cookTime": "string",
+              "imageUrl": "string",
+              "calories": "number",
+              "protein": "number",
+              "fat": "number",
+              "carbs": "number",
+              "stars": "number",
+              "favorite": "number"
+            }
+          ]
+        }
+      },
+      {
+        "method": "GET",
+        "path": "/api/foods/tags",
+        "description": "Get all tags with food counts",
+        "authentication": false,
+        "response": {
+          "status": 200,
+          "body": [
+            {
+              "name": "string",
+              "count": "number"
+            }
+          ]
+        }
+      },
+      {
+        "method": "POST",
+        "path": "/api/foods",
+        "description": "Create new food (admin only)",
+        "authentication": true,
+        "requiresAdmin": true,
+        "request": {
+          "contentType": "application/json",
+          "body": {
+            "name": "string (required)",
+            "price": "number (required)",
+            "tags": ["string"] (optional),
+            "origins": ["string"] (optional),
+            "cookTime": "string (required)",
+            "imageUrl": "string (required)",
+            "calories": "number (optional, default: 0)",
+            "protein": "number (optional, default: 0)",
+            "fat": "number (optional, default: 0)",
+            "carbs": "number (optional, default: 0)",
+            "stars": "number (optional, default: 0)",
+            "favorite": "number (optional, default: 0)"
+          }
+        },
+        "response": {
+          "status": 201,
+          "body": {
+            "id": "string",
+            "name": "string",
+            "price": "number",
+            "tags": ["string"],
+            "origins": ["string"],
+            "cookTime": "string",
+            "imageUrl": "string",
+            "calories": "number",
+            "protein": "number",
+            "fat": "number",
+            "carbs": "number",
+            "stars": "number",
+            "favorite": "number"
+          }
+        },
+        "example": {
+          "request": {
+            "name": "Margherita Pizza",
+            "price": 12.99,
+            "tags": ["Italian", "Pizza"],
+            "origins": ["Italy"],
+            "cookTime": "20-30 min",
+            "imageUrl": "/foods/food-1.jpg",
+            "calories": 250,
+            "protein": 12,
+            "fat": 10,
+            "carbs": 30
+          }
+        }
+      },
+      {
+        "method": "PUT",
+        "path": "/api/foods/:id",
+        "description": "Update food (admin only)",
+        "authentication": true,
+        "requiresAdmin": true,
+        "pathParameters": {
+          "id": "string (required) - Food ID"
+        },
+        "request": {
+          "contentType": "application/json",
+          "body": {
+            "name": "string (optional)",
+            "price": "number (optional)",
+            "tags": ["string"] (optional),
+            "origins": ["string"] (optional),
+            "cookTime": "string (optional)",
+            "imageUrl": "string (optional)",
+            "calories": "number (optional)",
+            "protein": "number (optional)",
+            "fat": "number (optional)",
+            "carbs": "number (optional)",
+            "stars": "number (optional)",
+            "favorite": "number (optional)"
+          }
+        },
+        "response": {
+          "status": 200,
+          "body": {
+            "id": "string",
+            "name": "string",
+            "price": "number",
+            "tags": ["string"],
+            "origins": ["string"],
+            "cookTime": "string",
+            "imageUrl": "string",
+            "calories": "number",
+            "protein": "number",
+            "fat": "number",
+            "carbs": "number",
+            "stars": "number",
+            "favorite": "number"
+          }
+        }
+      },
+      {
+        "method": "DELETE",
+        "path": "/api/foods/:foodId",
+        "description": "Delete food (admin only)",
+        "authentication": true,
+        "requiresAdmin": true,
+        "pathParameters": {
+          "foodId": "string (required) - Food ID"
+        },
+        "response": {
+          "status": 200,
+          "body": {
+            "message": "Food deleted successfully"
+          }
+        }
+      }
+    ],
+    "orderService": [
+      {
+        "method": "POST",
+        "path": "/api/orders/create",
+        "description": "Create new order",
+        "authentication": true,
+        "request": {
+          "contentType": "application/json",
+          "body": {
+            "name": "string (required)",
+            "address": "string (required)",
+            "addressLatLng": {
+              "lat": "string (required)",
+              "lng": "string (required)"
+            },
+            "totalPrice": "number (required)",
+            "items": [
+              {
+                "food": "string (required) - Food ID",
+                "quantity": "number (required)",
+                "price": "number (required)"
+              }
+            ]
+          }
+        },
+        "response": {
+          "status": 201,
+          "body": {
+            "id": "string",
+            "user": "string (user ID)",
+            "name": "string",
+            "address": "string",
+            "addressLatLng": {
+              "lat": "string",
+              "lng": "string"
+            },
+            "totalPrice": "number",
+            "items": [
+              {
+                "food": "string",
+                "quantity": "number",
+                "price": "number"
+              }
+            ],
+            "status": "NEW",
+            "createdAt": "string (ISO date)",
+            "updatedAt": "string (ISO date)"
+          }
+        },
+        "example": {
+          "request": {
+            "name": "John Doe",
+            "address": "123 Main Street, Cairo",
+            "addressLatLng": {
+              "lat": "30.0444",
+              "lng": "31.2357"
+            },
+            "totalPrice": 50.99,
+            "items": [
+              {
+                "food": "694b39a5aea5aef97b6237b2",
+                "quantity": 2,
+                "price": 25.50
+              }
+            ]
+          }
+        }
+      },
+      {
+        "method": "GET",
+        "path": "/api/orders/newOrderForCurrentUser",
+        "description": "Get current user's new order",
+        "authentication": true,
+        "response": {
+          "status": 200,
+          "body": {
+            "id": "string",
+            "user": "string",
+            "name": "string",
+            "address": "string",
+            "addressLatLng": {
+              "lat": "string",
+              "lng": "string"
+            },
+            "totalPrice": "number",
+            "items": ["array"],
+            "status": "NEW"
+          }
+        }
+      },
+      {
+        "method": "PUT",
+        "path": "/api/orders/pay",
+        "description": "Process payment for order",
+        "authentication": true,
+        "request": {
+          "contentType": "application/json",
+          "body": {
+            "paymentId": "string (required)"
+          }
+        },
+        "response": {
+          "status": 200,
+          "body": {
+            "orderId": "string"
+          }
+        },
+        "example": {
+          "request": {
+            "paymentId": "pay_1234567890abcdef"
+          },
+          "response": {
+            "orderId": "6942e6de3aaed17207b91638"
+          }
+        }
+      },
+      {
+        "method": "GET",
+        "path": "/api/orders",
+        "description": "Get all orders (user sees own orders, admin sees all)",
+        "authentication": true,
+        "response": {
+          "status": 200,
+          "body": [
+            {
+              "id": "string",
+              "user": "string",
+              "name": "string",
+              "address": "string",
+              "addressLatLng": {
+                "lat": "string",
+                "lng": "string"
+              },
+              "totalPrice": "number",
+              "items": ["array"],
+              "status": "string (NEW | PAYED | SHIPPED | CANCELED | REFUNDED)",
+              "paymentId": "string (if paid)",
+              "paidAt": "string (ISO date, if paid)",
+              "createdAt": "string (ISO date)",
+              "updatedAt": "string (ISO date)"
+            }
+          ]
+        }
+      },
+      {
+        "method": "GET",
+        "path": "/api/orders/:status",
+        "description": "Get orders by status",
+        "authentication": true,
+        "pathParameters": {
+          "status": "string (optional) - NEW | PAYED | SHIPPED | CANCELED | REFUNDED"
+        },
+        "response": {
+          "status": 200,
+          "body": [
+            {
+              "id": "string",
+              "user": "string",
+              "name": "string",
+              "address": "string",
+              "totalPrice": "number",
+              "status": "string",
+              "items": ["array"]
+            }
+          ]
+        }
+      },
+      {
+        "method": "GET",
+        "path": "/api/orders/track/:orderId",
+        "description": "Track order by ID",
+        "authentication": true,
+        "pathParameters": {
+          "orderId": "string (required) - Order ID"
+        },
+        "response": {
+          "status": 200,
+          "body": {
+            "id": "string",
+            "user": "string",
+            "name": "string",
+            "address": "string",
+            "addressLatLng": {
+              "lat": "string",
+              "lng": "string"
+            },
+            "totalPrice": "number",
+            "items": ["array"],
+            "status": "string",
+            "paymentId": "string",
+            "paidAt": "string (ISO date)",
+            "createdAt": "string (ISO date)",
+            "updatedAt": "string (ISO date)"
+          }
+        }
+      },
+      {
+        "method": "GET",
+        "path": "/api/orders/allstatus",
+        "description": "Get all available order statuses",
+        "authentication": true,
+        "response": {
+          "status": 200,
+          "body": ["NEW", "PAYED", "SHIPPED", "CANCELED", "REFUNDED"]
+        }
+      }
+    ],
+    "uploadService": [
+      {
+        "method": "POST",
+        "path": "/api/upload",
+        "description": "Upload image file",
+        "authentication": false,
+        "request": {
+          "contentType": "multipart/form-data",
+          "body": {
+            "image": "File (required) - Image file (JPG, PNG, etc.)"
+          }
+        },
+        "response": {
+          "status": 200,
+          "body": {
+            "message": "upload ok",
+            "imageUrl": "string (full URL to uploaded image)",
+            "relativeUrl": "string (relative path)"
+          }
+        },
+        "example": {
+          "request": "form-data with key 'image' and file value",
+          "response": {
+            "message": "upload ok",
+            "imageUrl": "http://localhost:3004/uploads/1766495334540-download.jpg",
+            "relativeUrl": "/uploads/1766495334540-download.jpg"
+          }
+        }
+      },
+      {
+        "method": "GET",
+        "path": "/uploads/:filename",
+        "description": "Get uploaded image file",
+        "authentication": false,
+        "pathParameters": {
+          "filename": "string (required) - Filename from upload response"
+        },
+        "response": {
+          "status": 200,
+          "body": "Image file (binary)"
+        }
+      }
+    ],
+    "chatService": [
+      {
+        "method": "POST",
+        "path": "/api/chat",
+        "description": "Send message to nutrition assistant chatbot",
+        "authentication": false,
+        "request": {
+          "contentType": "application/json",
+          "body": {
+            "message": "string (required)"
+          }
+        },
+        "response": {
+          "status": 200,
+          "body": {
+            "reply": "string"
+          }
+        },
+        "example": {
+          "request": {
+            "message": "Protein 30 Calories 400 to 600 Fat 15"
+          },
+          "response": {
+            "reply": "I found 3 foods matching your criteria:\n\n1. **Chicken Burger** - 450 cal, 25g protein, 20g fat, 35g carbs\n2. **Beef Burger** - 550 cal, 30g protein, 28g fat, 38g carbs\n..."
+          }
+        }
+      }
+    ]
+  },
+  "orderStatuses": {
+    "NEW": "Order created but not paid",
+    "PAYED": "Order has been paid",
+    "SHIPPED": "Order has been shipped",
+    "CANCELED": "Order has been canceled",
+    "REFUNDED": "Order has been refunded"
+  },
+  "errorResponses": {
+    "400": {
+      "statusCode": 400,
+      "message": "Bad Request - Invalid input data",
+      "error": "Bad Request"
+    },
+    "401": {
+      "statusCode": 401,
+      "message": "Unauthorized - Invalid or missing token",
+      "error": "Unauthorized"
+    },
+    "403": {
+      "statusCode": 403,
+      "message": "Forbidden - Admin access required",
+      "error": "Forbidden"
+    },
+    "404": {
+      "statusCode": 404,
+      "message": "Not Found - Resource not found",
+      "error": "Not Found"
+    },
+    "500": {
+      "statusCode": 500,
+      "message": "Internal Server Error",
+      "error": "Internal Server Error"
+    },
+    "502": {
+      "statusCode": 502,
+      "message": "Bad Gateway - Service unavailable",
+      "error": "Bad Gateway"
+    }
+  },
+  "dataModels": {
+    "User": {
+      "id": "string (MongoDB ObjectId)",
+      "email": "string (unique, required)",
+      "name": "string (required)",
+      "password": "string (hashed, never returned in responses)",
+      "address": "string (optional)",
+      "isAdmin": "boolean (default: false)",
+      "isBlocked": "boolean (default: false)",
+      "createdAt": "string (ISO date)",
+      "updatedAt": "string (ISO date)"
+    },
+    "Food": {
+      "id": "string (MongoDB ObjectId)",
+      "name": "string (required)",
+      "price": "number (required)",
+      "tags": ["string"] (optional),
+      "origins": ["string"] (optional),
+      "cookTime": "string (required)",
+      "imageUrl": "string (required)",
+      "calories": "number (default: 0)",
+      "protein": "number (default: 0)",
+      "fat": "number (default: 0)",
+      "carbs": "number (default: 0)",
+      "stars": "number (default: 0)",
+      "favorite": "number (default: 0)",
+      "createdAt": "string (ISO date)",
+      "updatedAt": "string (ISO date)"
+    },
+    "Order": {
+      "id": "string (MongoDB ObjectId)",
+      "user": "string (user ID, required)",
+      "name": "string (required)",
+      "address": "string (required)",
+      "addressLatLng": {
+        "lat": "string (required)",
+        "lng": "string (required)"
+      },
+      "totalPrice": "number (required)",
+      "items": [
+        {
+          "food": "string (food ID)",
+          "quantity": "number",
+          "price": "number"
+        }
+      ],
+      "status": "string (NEW | PAYED | SHIPPED | CANCELED | REFUNDED)",
+      "paymentId": "string (optional, if paid)",
+      "paidAt": "string (ISO date, optional, if paid)",
+      "createdAt": "string (ISO date)",
+      "updatedAt": "string (ISO date)"
+    }
+  },
+  "testing": {
+    "defaultAdminCredentials": {
+      "email": "admin1@gmail.com",
+      "password": "12345"
+    },
+    "testWorkflow": [
+      {
+        "step": 1,
+        "action": "Login",
+        "endpoint": "POST /api/users/login",
+        "purpose": "Get JWT token"
+      },
+      {
+        "step": 2,
+        "action": "Get Foods",
+        "endpoint": "GET /api/foods",
+        "purpose": "Get food IDs for order"
+      },
+      {
+        "step": 3,
+        "action": "Create Order",
+        "endpoint": "POST /api/orders/create",
+        "purpose": "Create test order"
+      },
+      {
+        "step": 4,
+        "action": "Get Orders",
+        "endpoint": "GET /api/orders",
+        "purpose": "Verify order creation"
+      },
+      {
+        "step": 5,
+        "action": "Pay Order",
+        "endpoint": "PUT /api/orders/pay",
+        "purpose": "Process payment"
+      }
+    ]
+  },
+  "github": {
+    "repository": "https://github.com/Mennaalkholy/Service-project-foodmine",
+    "description": "Microservices-based food ordering application"
+  }
+}
+

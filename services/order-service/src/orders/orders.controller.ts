@@ -5,6 +5,7 @@ import { PayOrderDto } from './dto/pay-order.dto';
 import { JwtAuthGuard } from '../common/guards/jwt-auth.guard';
 import { AdminGuard } from '../common/guards/admin.guard';
 import { User } from '../common/decorators/user.decorator';
+import { OrderDocument } from './schemas/order.schema';
 
 @Controller('orders')
 export class OrdersController {
@@ -41,7 +42,12 @@ export class OrdersController {
   @Put('pay')
   @UseGuards(JwtAuthGuard)
   async pay(@Body() payOrderDto: PayOrderDto, @User() user: any) {
-    return this.ordersService.pay(payOrderDto.paymentId, user.id);
+    const order = await this.ordersService.pay(payOrderDto.paymentId, user.id);
+    // OrderDocument has _id property from mongoose Document
+    const orderId = (order as OrderDocument)._id?.toString() || (order as any).id;
+    return {
+      orderId,
+    };
   }
 
   @Get('allstatus')

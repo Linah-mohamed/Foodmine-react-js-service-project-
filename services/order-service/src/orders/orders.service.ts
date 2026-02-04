@@ -42,7 +42,7 @@ export class OrdersService {
     return this.orderModel.findOne({ user: userId, status: OrderStatus.NEW }).exec();
   }
 
-  async pay(paymentId: string, userId: string): Promise<Order> {
+  async pay(paymentId: string, userId: string): Promise<OrderDocument> {
     const order = await this.orderModel
       .findOne({ user: userId, status: OrderStatus.NEW })
       .exec();
